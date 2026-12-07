@@ -3,3 +3,8 @@ export interface ExerciseSetRecord {
   weight: number | null;
   reps: number | null;
 }
+
+export interface ExerciseSetInput {
+  weight: number | null;
+  reps: number | null;
+}

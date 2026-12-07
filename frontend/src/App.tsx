@@ -4,6 +4,8 @@ import Home from './pages/Home';
 import Workout from './pages/Workout';
 import './styles/App.css';
 import {useAuth} from './provider/AuthProvider';
+import Login from './pages/Login';
+import Signup from './pages/Signup';
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { status } = useAuth();
@@ -41,13 +43,16 @@ function App() {
       </header>
 
       <Routes>
-        <Route path="/signup" element={<Home />} />
-        <Route path="/login" element={<Home />} />
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/login" element={<Login />} />
+
         {/* Authed Routes for User-specific content*/}
-        <Route path="/" element={<RequireAuth><Home /></RequireAuth>} />
+        <Route path="/dashboard" element={<RequireAuth><Home /></RequireAuth>} />
         <Route path="/workout" element={<RequireAuth><Workout /></RequireAuth>} />
-        <Route path="/progress" element={<RequireAuth><Workout /></RequireAuth>} />   
-        <Route path="*" element={<RequireAuth><Home /></RequireAuth>} />
+
+        {/* Default Route to Login*/}
+        <Route path="*" element={<Login />} />
       </Routes>
 
       <footer className="app-footer">

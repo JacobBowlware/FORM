@@ -1,7 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getWorkouts } from '../services/WorkoutService';
-import { WorkoutRecord } from '../models/WorkoutRecord';
+import { useAuth } from '../provider/AuthProvider';
+import {
+  getWorkoutDurationMinutes,
+  WorkoutRecord,
+} from '../models/WorkoutRecord';
 import '../styles/Home.css';
 
 const formatDate = (date: Date) =>
@@ -39,13 +43,22 @@ const getStrengthChange = (workouts: WorkoutRecord[]) => {
 };
 
 const Home = () => {
+  const { accessToken, status } = useAuth();
   const [workouts, setWorkouts] = useState<WorkoutRecord[]>([]);
   const [loadError, setLoadError] = useState('');
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    if (status === 'loading') return;
+
+    if (status !== 'authenticated' || !accessToken) {
+      setLoadError('You must be signed in to load workouts.');
+      setIsLoading(false);
+      return;
+    }
+
     let isCurrent = true;
-    getWorkouts()
+    getWorkouts(accessToken)
       .then((savedWorkouts) => {
         if (isCurrent) setWorkouts(savedWorkouts);
       })
@@ -62,7 +75,7 @@ const Home = () => {
     return () => {
       isCurrent = false;
     };
-  }, []);
+  }, [accessToken, status]);
 
   const activityDays = useMemo(() => {
     const today = new Date();
@@ -79,7 +92,7 @@ const Home = () => {
 
   const averageDuration = workouts.length
     ? Math.round(
-        workouts.reduce((total, workout) => total + workout.durationMinutes, 0) /
+        workouts.reduce((total, workout) => total + getWorkoutDurationMinutes(workout), 0) /
           workouts.length
       )
     : 0;
@@ -182,7 +195,7 @@ const Home = () => {
                     <td className="workout-name-cell">{workout.name || 'Training session'}</td>
                     <td>{formatDate(new Date(workout.endedAt))}</td>
                     <td>{workout.exercises.length}</td>
-                    <td>{workout.durationMinutes} min</td>
+                    <td>{getWorkoutDurationMinutes(workout)} min</td>
                   </tr>
                 ))}
               </tbody>

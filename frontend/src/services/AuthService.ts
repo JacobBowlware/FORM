@@ -1,31 +1,84 @@
 import axios from 'axios';
 
-// Server URL
-const SERVER_URL = process.env.REACT_APP_API_URL;
+const API_URL = process.env.REACT_APP_API_URL?.replace(/\/$/, '');
+const AUTH_URL = `${API_URL}/api/auth`;
+
+export interface AuthResponse {
+    accessToken: string;
+    user: {
+        id: string;
+        email: string;
+    };
+}
+
+export interface AuthCredentials {
+    email: string;
+    password: string;
+}
+
+const requireApiUrl = () => {
+    if (!API_URL) {
+        throw new Error('REACT_APP_API_URL is not configured.');
+    }
+};
 
 export const authUser = async () => {
-    try {
-        const response = await axios.get(`${SERVER_URL}/auth/user`, {
-            withCredentials: true
-        });
-        return response.data;
-    }
-    catch (error) {
-        console.error('Error fetching user:', error);
-        return null;
-    }
-}
+    requireApiUrl();
 
-// Attempt to refresh users token using their refresh cookie. Returns the new access token and user data if successful, or null if not.
-export const refreshUserToken = async () => {
-    try {
-        const response = await axios.post(`${SERVER_URL}/auth/refresh`, null, {
-            withCredentials: true
-        });
-        return response.data;
+    const response = await axios.get(`${AUTH_URL}/getUser`, {
+        withCredentials: true,
+    });
+    return response.data;
+};
+
+export const refreshUserToken = async (): Promise<AuthResponse> => {
+    requireApiUrl();
+
+    const response = await axios.get<AuthResponse>(
+        `${AUTH_URL}/refresh`,
+        { withCredentials: true }
+    );
+    return response.data;
+};
+
+export const loginUser = async (credentials: AuthCredentials): Promise<AuthResponse> => {
+    requireApiUrl();
+
+    const response = await axios.post<AuthResponse>(
+        `${AUTH_URL}/login`,
+        credentials,
+        { withCredentials: true }
+    );
+    return response.data;
+};
+
+export const signupUser = async (credentials: AuthCredentials): Promise<AuthResponse> => {
+    requireApiUrl();
+
+    const response = await axios.post<AuthResponse>(
+        `${AUTH_URL}/signup`,
+        credentials,
+        { withCredentials: true }
+    );
+    return response.data;
+};
+
+export const getAuthErrorMessage = (error: unknown, fallback: string): string => {
+    if (axios.isAxiosError<{ message?: string }>(error)) {
+        return error.response?.data?.message ?? fallback;
     }
-    catch (error) {
-        console.error('Error refreshing token:', error);
-        return null;
-     }
-}
+    return error instanceof Error ? error.message : fallback;
+};
+
+export const getAuthConfig = (accessToken: string) => {
+    requireApiUrl();
+    if (!accessToken) {
+        throw new Error('An access token is required to access workouts.');
+    }
+
+    return {
+        headers: {
+            Authorization: `Bearer ${accessToken}`,
+        },
+    };
+};

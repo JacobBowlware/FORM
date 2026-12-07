@@ -2,11 +2,12 @@ import React, { FormEvent, useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Exercise from '../components/Exercise';
 import { WorkoutExerciseDraft } from '../models/WorkoutExerciseDraft';
+import { useAuth } from '../provider/AuthProvider';
 import {
   getMostRecentExercise,
-  saveWorkout
+  getWorkoutById,
+  saveWorkout,
 } from '../services/WorkoutService';
-import {getWorkoutById} from '../services/WorkoutService';
 
 const exerciseCatalog: Record<string, string[]> = {
   Chest: ['Bench press', 'Incline dumbbell press', 'Chest fly', 'Push-up'],
@@ -20,6 +21,7 @@ const exerciseCatalog: Record<string, string[]> = {
 const createId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 const Workout = () => {
+  const { accessToken } = useAuth();
   const navigate = useNavigate();
   const [startedAt] = useState(() => new Date());
   const [workoutName, setWorkoutName] = useState('');
@@ -34,30 +36,31 @@ const Workout = () => {
   // If present, this is the ID of the workout to load.
   const { itemId: workoutId } = useParams<{ itemId: string }>();
 
-  // Load the workout if an ID is present in the URL
+  // Load the workout if an ID is present in the URL (if user is viewing a previous workout)
   useEffect(() => {
-    const LoadWorkout = async () => {
-      if (workoutId) {
-        await getWorkoutById(workoutId).then((workout) => {
-            if (workout) {
-              setWorkoutName(workout.name);
-              setBodyWeight(workout.bodyWeight?.toString() ?? '');
-              setNotes(workout.notes);
-              setExercises(
-                workout.exercises.map((exercise) => ({
-                  ...exercise,
-                  previousSets: exercise.sets,
-                }))
-              );
-            }
-          });
-      }
-    }
+    if (!workoutId || !accessToken) return;
 
-    if (workoutId) {
-      LoadWorkout();
-    }
-  }, [workoutId]);
+    const loadWorkout = async () => {
+      try {
+        const workout = await getWorkoutById(workoutId, accessToken);
+        if (workout) {
+          setWorkoutName(workout.name);
+          setBodyWeight(workout.bodyWeight?.toString() ?? '');
+          setNotes(workout.notes);
+          setExercises(
+            workout.exercises.map((exercise) => ({
+              ...exercise,
+              previousSets: exercise.sets,
+            }))
+          );
+        }
+      } catch {
+        setError('This workout could not be loaded.');
+      }
+    };
+
+    void loadWorkout();
+  }, [accessToken, workoutId]);
 
   const addExercise = async (name: string) => {
     const trimmedName = name.trim();
@@ -71,7 +74,11 @@ const Workout = () => {
     }
 
     try {
-      const previousExercise = await getMostRecentExercise(trimmedName);
+      if (!accessToken) {
+        setError('You must be signed in to load previous exercise data.');
+        return;
+      }
+      const previousExercise = await getMostRecentExercise(trimmedName, accessToken);
       const previousSets = previousExercise?.sets ?? [];
       const sets = previousSets.length
         ? previousSets.map((set) => ({
@@ -147,30 +154,29 @@ const Workout = () => {
 
   const finishWorkout = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!accessToken) {
+      setError('You must be signed in to save a workout.');
+      return;
+    }
     if (!exercises.length) {
       setError('Add at least one exercise before finishing your workout.');
       return;
     }
 
     const endedAt = new Date();
-    const durationMinutes = Math.max(
-      1,
-      Math.round((endedAt.getTime() - startedAt.getTime()) / 60000)
-    );
     try {
       await saveWorkout({
-        id: createId(),
         name: workoutName.trim() || `${category} day`,
         startedAt: startedAt.toISOString(),
         endedAt: endedAt.toISOString(),
-        durationMinutes,
         ...(bodyWeight ? { bodyWeight: Number(bodyWeight) } : {}),
         notes: notes.trim(),
-        exercises: exercises.map(({ previousSets, ...exercise }) => ({
-          ...exercise,
-          sets: exercise.sets.map(({ previousWeight, previousReps, ...set }) => set),
+        exercises: exercises.map(({ name, category: exerciseCategory, sets }) => ({
+          name,
+          category: exerciseCategory,
+          sets: sets.map(({ weight, reps }) => ({ weight, reps })),
         })),
-      });
+      }, accessToken);
       navigate('/');
     } catch {
       setError('Your workout could not be saved. Check your connection and try again.');

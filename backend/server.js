@@ -16,6 +16,7 @@ await ConnectToMongo();
 // CORS configuration
 const corsOptions = {
     origin: ['http://localhost:3000'],
+    credentials: true,
 }
 
 // Active CORS middleware
@@ -26,7 +27,7 @@ app.use(express.json());
 
 // Setup routes from other API files
 app.use('/api/auth', authRouter);
-app.use('/api/workouts', workoutRouter);
+app.use('/api/workout', workoutRouter);
 
 // Get port from env var
 const port = process.env.PORT | 3001;

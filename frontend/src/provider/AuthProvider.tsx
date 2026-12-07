@@ -1,4 +1,3 @@
-import axios from "axios";
 import {
     createContext,
     useContext,
@@ -6,18 +5,15 @@ import {
     useState
 } from "react";
 import type { User } from "../models/User";
-import {refreshUserToken} from "../services/AuthService";
+import { refreshUserToken } from "../services/AuthService";
+import type { AuthResponse } from "../services/AuthService";
 
-
-interface RefreshResponse {
-    accessToken: string;
-    user: User;
-}
 
 interface AuthContextType {
     status: 'loading' | 'authenticated' | 'unauthenticated';
     accessToken: string | null;
     user: User | null;
+    setSession: (session: AuthResponse) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -38,6 +34,12 @@ export const AuthProvider = ({children} : {children: React.ReactNode}) => {
     const [user, setUser] = useState<User | null>(null);
     const [status, setStatus] = useState<'loading' | 'authenticated' | 'unauthenticated'>('loading');
 
+    const setSession = (session: AuthResponse) => {
+        setToken(session.accessToken);
+        setUser(session.user);
+        setStatus('authenticated');
+    };
+
     useEffect(() => {
         // Restore the session from the refresh cookie on app startup.
         const restoreSession = async () => {
@@ -46,11 +48,8 @@ export const AuthProvider = ({children} : {children: React.ReactNode}) => {
             try {
                 console.log("attempting to restore user session from refresh cookie...");
                 const response = await refreshUserToken();
-                setToken(response.data.accessToken);
-                setUser(response.data.user);
-                setStatus('authenticated');
+                setSession(response);
 
-                console.log('Session restored successfully:', response.data);
             }
             catch {
                 setToken(null);
@@ -64,7 +63,7 @@ export const AuthProvider = ({children} : {children: React.ReactNode}) => {
 
     // Return child component with our status, token and user fields
     return (
-        <AuthContext.Provider value={{ status, accessToken: token, user }}>
+        <AuthContext.Provider value={{ status, accessToken: token, user, setSession }}>
             {children}
         </AuthContext.Provider>
     )

@@ -1,34 +1,47 @@
 import axios from 'axios';
+import type { WorkoutExercise } from '../models/WorkoutExercise';
+import type { CreateWorkoutInput, WorkoutRecord } from '../models/WorkoutRecord';
+import { getAuthConfig } from './AuthService';
 
-import { WorkoutExercise } from '../models/WorkoutExercise';
-import { WorkoutRecord } from '../models/WorkoutRecord';
+const API_URL = process.env.REACT_APP_API_URL?.replace(/\/$/, '');
+const WORKOUTS_URL = `${API_URL}/workout`;
 
-const WORKOUTS_STORAGE_KEY = 'fitness-tracker-workouts';
-
-export const getWorkouts = async (): Promise<WorkoutRecord[]> => {
-  const savedWorkouts = localStorage.getItem(WORKOUTS_STORAGE_KEY);
-  return savedWorkouts ? (JSON.parse(savedWorkouts) as WorkoutRecord[]) : [];
+export const getWorkouts = async (accessToken: string): Promise<WorkoutRecord[]> => {
+  const response = await axios.get<WorkoutRecord[]>(
+    `${WORKOUTS_URL}/all`,
+    getAuthConfig(accessToken)
+  );
+  return response.data;
 };
 
-export const getWorkoutById = async (id: string): Promise<WorkoutRecord | undefined> => {
-  const workouts = await getWorkouts();
-  return workouts.find((workout) => workout.id === id);
-}
+// Get a specific workout by its Id
+export const getWorkoutById = async (id: string, accessToken: string): Promise<WorkoutRecord | undefined> => {
+  const response = await axios.get<WorkoutRecord | null>(
+    `${WORKOUTS_URL}/${encodeURIComponent(id)}`,
+    getAuthConfig(accessToken)
+  );
 
-export const saveWorkout = async (workout: WorkoutRecord): Promise<WorkoutRecord> => {
-  const workouts = await getWorkouts();
-  localStorage.setItem(WORKOUTS_STORAGE_KEY, JSON.stringify([workout, ...workouts]));
-  return workout;
+  return response.data ?? undefined;
 };
 
-export const getMostRecentExercise = async (
-  name: string
-): Promise<WorkoutExercise | undefined> => {
-  const workouts = await getWorkouts();
+// Save a new workout record
+export const saveWorkout = async (input: CreateWorkoutInput, accessToken: string): Promise<WorkoutRecord> => {
+  const response = await axios.post<WorkoutRecord>(
+    WORKOUTS_URL,
+    input,
+    getAuthConfig(accessToken)
+  );
+
+  return response.data;
+};
+
+export const getMostRecentExercise = async (name: string, accessToken: string): Promise<WorkoutExercise | undefined> => {
+  const workouts = await getWorkouts(accessToken);
   const newestFirst = [...workouts].sort(
     (first, second) =>
       new Date(second.endedAt).getTime() - new Date(first.endedAt).getTime()
   );
+
   for (const workout of newestFirst) {
     const exercise = workout.exercises.find(
       (item) => item.name.toLowerCase() === name.toLowerCase()
@@ -37,5 +50,6 @@ export const getMostRecentExercise = async (
       return exercise;
     }
   }
+
   return undefined;
 };
