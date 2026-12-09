@@ -1,9 +1,11 @@
-const jwt = require('jsonwebtoken');
+import jwt from 'jsonwebtoken';
 
-const {ACCESS_TOKEN_SECRET} = process.env;
+const {JWT_ACCESS_SECRET} = process.env;
 
 export const verifyAuth = (req, res, next) => {
     const authHeader = req.headers.authorization;
+
+    console.log('Authorization header:', authHeader); // Debugging line
     
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
         return res.status(401).json({message: 'Authorization header missing or malformed.'});
@@ -12,7 +14,9 @@ export const verifyAuth = (req, res, next) => {
     try {
         const token = authHeader.split(' ')[1];
 
-        const decoded = jwt.verify(token, ACCESS_TOKEN_SECRET);
+        console.log('Token:', token); // Debugging line
+
+        const decoded = jwt.verify(token, JWT_ACCESS_SECRET);
         req.auth = {
             userId: decoded._id,
             email: decoded.email,
@@ -20,6 +24,7 @@ export const verifyAuth = (req, res, next) => {
         next();
     }
     catch (error) {
+        console.error('Error verifying token:', error); // Debugging line
         return res.status(403).json({message: 'Forbidden: Invalid or expired token.'});
     }
 }

@@ -2,7 +2,7 @@ import express from 'express';
 import mongoose from 'mongoose';
 import Workout from '../models/Workout.js';
 
-import { verifyAuth } from '../middleware/authMiddleware.js';
+import { verifyAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -52,7 +52,7 @@ router.get('/:id', verifyAuth, async (req, res) => {
 });
 
 router.post('/', verifyAuth, async (req, res) => {
-    
+
     const { name, startedAt, endedAt, bodyWeight, notes, exercises } = req.body;
     const workout = await Workout.create({
         userId: req.auth.userId,

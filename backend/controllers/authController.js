@@ -45,6 +45,7 @@ router.get('/refresh', async (req, res) => {
         return res.status(200).json({accessToken: accessToken});
     }
     catch (error) {
+        console.error('Error during token refresh:', error); // Debugging line
         return res.status(403).json({ message: 'Invalid refresh token.' });
     }
 })
@@ -75,9 +76,16 @@ router.post('/signup', async (req, res) => {
         await newUser.save();
 
         // send back the user and the access token 
-        res.status(201).json({user: newUser, accessToken});
+        res.status(201).json({
+            user: {
+                id: newUser._id.toString(),
+                email: newUser.email,
+            },
+            accessToken,
+        });
     }
     catch (error) {
+        console.error('Error during signup:', error); // Debugging line
         return res.status(500).send('Server error');
     }
 })
@@ -89,7 +97,7 @@ router.post('/login', async (req, res) => {
     try {
         const user = await User.findOne({email});
 
-        if (!user || !(await bcrypt.compare(password, user.password))) {
+        if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
             return res.status(400).send('Invalid credentials');
         }
 
@@ -102,6 +110,7 @@ router.post('/login', async (req, res) => {
         res.json({user, accessToken});
     }
     catch (error) {
+        console.error('Error during login:', error); // Debugging line
         res.status(500).send('Server error');
     }
 })
