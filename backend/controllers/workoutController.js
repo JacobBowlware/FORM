@@ -2,6 +2,8 @@ import express from 'express';
 import mongoose from 'mongoose';
 import Workout from '../models/Workout.js';
 
+import { verifyAuth } from '../middleware/authMiddleware.js';
+
 const router = express.Router();
 
 const serializeWorkout = (workout) => ({
@@ -25,24 +27,14 @@ const serializeWorkout = (workout) => ({
     updatedAt: workout.updatedAt.toISOString(),
 });
 
-const requireAuth = (req, res) => {
-    if (!req.auth?.userId) {
-        res.status(401).json({ message: 'Authentication required.' });
-        return false;
-    }
-    return true;
-};
 
-router.get('/all', async (req, res) => {
-    if (!requireAuth(req, res)) return;
-
+router.get('/all', verifyAuth, async (req, res) => {
     const workouts = await Workout.find({ userId: req.auth.userId })
         .sort({ endedAt: -1 });
     res.json(workouts.map(serializeWorkout));
 });
 
-router.get('/:id', async (req, res) => {
-    if (!requireAuth(req, res)) return;
+router.get('/:id', verifyAuth, async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.id)) {
         return res.status(400).json({ message: 'Invalid workout ID.' });
     }
@@ -59,9 +51,8 @@ router.get('/:id', async (req, res) => {
     return res.json(serializeWorkout(workout));
 });
 
-router.post('/', async (req, res) => {
-    if (!requireAuth(req, res)) return;
-
+router.post('/', verifyAuth, async (req, res) => {
+    
     const { name, startedAt, endedAt, bodyWeight, notes, exercises } = req.body;
     const workout = await Workout.create({
         userId: req.auth.userId,
