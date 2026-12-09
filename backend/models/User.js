@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
 
+const {JWT_ACCESS_SECRET, JWT_REFRESH_SECRET} = process.env;
+
 const userSchema = new mongoose.Schema(
     {
         email: {
@@ -22,23 +24,33 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.methods.generateAccessToken = () => {
+    if (!JWT_ACCESS_SECRET) {
+        console.error('JWT_ACCESS_SECRET is not defined in the environment variables.');
+        throw new Error('JWT_ACCESS_SECRET is not defined.');
+    }
+
     return jwt.sign(
         {
             _id: this._id,
             email: this.email,
         },
-        "access-token-secret",
+        JWT_ACCESS_SECRET,
         {expiresIn: "1h"}
     );
 }
 
 userSchema.methods.generateRefreshToken = () => {
+    if (!JWT_REFRESH_SECRET) {
+        console.error('JWT_REFRESH_SECRET is not defined in the environment variables.');
+        throw new Error('JWT_REFRESH_SECRET is not defined.');
+    }
+
     return jwt.sign(
         {
             _id: this._id,
             email: this.email,
         },
-        "access-token-secret",
+        JWT_REFRESH_SECRET,
         {expiresIn: "30d"}
     )
 }
