@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import cookie from 'cookie-parser';
 import { ConnectToMongo } from './config/db.js';
 
 // Router imports
@@ -15,12 +16,16 @@ await ConnectToMongo();
 
 // CORS configuration
 const corsOptions = {
-    origin: ['http://localhost:3000'],
+    origin: [process.env.FRONTEND_URL],
     credentials: true,
+    allowedHeaders: ['Content-Type', 'Authorization'],
 }
 
 // Active CORS middleware
 app.use(cors(corsOptions));
+
+// Allow express to parse cookies
+app.use(cookie());
 
 // Allow express to parse JSON bodies
 app.use(express.json());

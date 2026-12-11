@@ -46,7 +46,6 @@ export const AuthProvider = ({children} : {children: React.ReactNode}) => {
             
             // TODO: Implement conditional logic here so we don't refresh token if we already have one?
             try {
-                console.log("attempting to restore user session from refresh cookie...");
                 const response = await refreshUserToken();
                 setSession(response);
 

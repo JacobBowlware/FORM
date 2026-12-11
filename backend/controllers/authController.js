@@ -40,7 +40,9 @@ router.get('/refresh', async (req, res) => {
 
         // Generate a new short-lived access token
         const accessToken = user.generateAccessToken();
-        
+
+        setCookieOptions(res, refreshToken); // Set the refresh token cookie again to extend its expiration
+
         // Return new access token to the user
         return res.status(200).json({accessToken: accessToken});
     }
@@ -75,6 +77,7 @@ router.post('/signup', async (req, res) => {
         // Save new user
         await newUser.save();
 
+        setCookieOptions(res, refreshToken); // Set the refresh token cookie
         // send back the user and the access token 
         res.status(201).json({
             user: {
@@ -107,6 +110,8 @@ router.post('/login', async (req, res) => {
 
         user.refreshToken = refreshToken; // Save refresh token into the database
         await user.save();
+
+        setCookieOptions(res, refreshToken); // Set the refresh token cookie
         res.json({user, accessToken});
     }
     catch (error) {
@@ -114,6 +119,18 @@ router.post('/login', async (req, res) => {
         res.status(500).send('Server error');
     }
 })
+
+
+// Method to set the refresh token cookie with apporpriate options. This is used in both login and signup routes.
+const setCookieOptions = (res, refreshToken) => {
+      res.cookie('refreshToken', refreshToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production', // Use secure cookies in production (HTTPS)
+            sameSite: 'Strict', // Only allow same web domain to get the cookie
+            maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+            path: '/api/auth', // Only send this cookie to the auth endpoints
+        })
+}
 
 
 export default router;
