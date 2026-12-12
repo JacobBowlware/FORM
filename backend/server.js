@@ -35,7 +35,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/workout', workoutRouter);
 
 // Get port from env var
-const port = process.env.PORT | 3001;
+const port = process.env.PORT || 5000;
 
 // API file to handle workout requests
 app.listen(port, () => {

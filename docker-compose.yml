@@ -3,11 +3,11 @@ services:
   web:
     build: ./frontend
     ports:
-    - 3000:3000
+    - 80:80
   api:
     build: ./backend
     ports:
-    - 3001:3001
+    - 5000:5000
   db:
     image: mongo:8.3.17-noble
     ports:
