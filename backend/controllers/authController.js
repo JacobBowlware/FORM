@@ -125,7 +125,8 @@ router.post('/login', async (req, res) => {
 const setCookieOptions = (res, refreshToken) => {
       res.cookie('refreshToken', refreshToken, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production', // Use secure cookies in production (HTTPS)
+            // TODO: If we migrate to https server - we can set this. http server will not allow secure cookies to be set.
+            //secure: process.env.NODE_ENV === 'production', // Use secure cookies in production (HTTPS)
             sameSite: 'Strict', // Only allow same web domain to get the cookie
             maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
             path: '/api/auth', // Only send this cookie to the auth endpoints
