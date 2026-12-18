@@ -250,6 +250,20 @@ textarea:focus-visible {
   letter-spacing: 0.12em;
 }
 
+.footer-logout {
+  background: none;
+  border: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  transition: color 140ms ease;
+}
+
+.footer-logout:hover {
+  color: var(--accent);
+}
+
 .back-link {
   color: var(--text-muted);
   display: inline-block;

@@ -1,11 +1,12 @@
-import React from 'react';
-import { Navigate, NavLink, Route, Routes } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import Home from './pages/Home';
 import Workout from './pages/Workout';
 import './styles/App.css';
-import {useAuth} from './provider/AuthProvider';
+import { useAuth } from './provider/AuthProvider';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
+import { getAuthErrorMessage, logoutUser } from './services/AuthService';
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { status } = useAuth();
@@ -18,6 +19,25 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 }
 
 function App() {
+  const { status, clearSession } = useAuth();
+  const navigate = useNavigate();
+  const [logoutError, setLogoutError] = useState('');
+
+  const handleLogout = async () => {
+    setLogoutError('');
+    try {
+      await logoutUser();
+    } catch (error: unknown) {
+      setLogoutError(getAuthErrorMessage(
+        error,
+        'Could not confirm logout with the server. Your session may return if you reload.'
+      ));
+    } finally {
+      clearSession();
+      navigate('/login', { replace: true });
+    }
+  };
+
   return (
     <div className="App">
       <header className="app-header">
@@ -26,14 +46,14 @@ function App() {
           <span>FORM<span className="brand-period">.</span></span>
         </NavLink>
         {/* If user is not authed - render login/signup options */}
-        {!(useAuth().status === 'authenticated') && (
+        {status !== 'authenticated' && (
           <nav className="main-nav" aria-label="Main navigation">
             <NavLink to="/login">Login</NavLink>
             <NavLink to="/signup">Sign Up</NavLink>
           </nav>
         )}
         {/* Render below options if user is authed */}
-        {useAuth().status === 'authenticated' && (
+        {status === 'authenticated' && (
           <nav className="main-nav" aria-label="Main navigation">
             <NavLink to="/" end>Dashboard</NavLink>
             <NavLink to="/workout">Workout</NavLink>
@@ -57,7 +77,15 @@ function App() {
 
       <footer className="app-footer">
         <span>FORM<span className="brand-period">.</span></span>
-        <span>Personal training log</span>
+        {logoutError && <span role="alert">{logoutError}</span>}
+        {status === 'authenticated' && (
+          <button
+            className="button button-ghost"
+            onClick={() => void handleLogout()}
+          >
+            Logout
+          </button>
+        )}
       </footer>
     </div>
   );

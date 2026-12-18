@@ -123,31 +123,35 @@ router.post('/login', async (req, res) => {
 router.post('/logout', async (req, res) => {
     const refreshToken = req.cookies?.refreshToken;
 
-    if (!refreshToken) {
-        return res.status(400).json({ message: 'Refresh token missing.' });
-    }
-
     try {
-        // Verify the refresh token
-        const decoded = jwt.verify(refreshToken, JWT_REFRESH_SECRET);
-
-        // Find the user and remove the refresh token from the database
-        const user = await User.findById(decoded._id);
-        if (user) {
-            user.refreshToken = null;
-            await user.save();
+        if (refreshToken) {
+            const decoded = jwt.verify(refreshToken, JWT_REFRESH_SECRET);
+            const user = await User.findById(decoded._id);
+            if (user && user.refreshToken === refreshToken) {
+                user.refreshToken = null;
+                await user.save();
+            }
         }
 
-        // Clear the refresh token cookie
         res.clearCookie('refreshToken', {
             httpOnly: true,
             sameSite: 'Strict',
-            path: '/api/auth', // Only send this cookie to the auth endpoints
+            path: '/api/auth',
         });
+        return res.sendStatus(204);
     }
     catch (error) {
+        if (error instanceof jwt.JsonWebTokenError) {
+            res.clearCookie('refreshToken', {
+                httpOnly: true,
+                sameSite: 'Strict',
+                path: '/api/auth',
+            });
+            return res.sendStatus(204);
+        }
+
         console.error('Error during logout:', error); // Debugging line
-        res.status(500).send('Server error');
+        return res.status(500).send('Server error');
     }
 })
 

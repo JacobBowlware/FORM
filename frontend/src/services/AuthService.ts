@@ -63,6 +63,12 @@ export const signupUser = async (credentials: AuthCredentials): Promise<AuthResp
     return response.data;
 };
 
+export const logoutUser = async (): Promise<void> => {
+    requireApiUrl();
+
+    await axios.post(`${AUTH_URL}/logout`, {}, { withCredentials: true });
+};
+
 export const getAuthErrorMessage = (error: unknown, fallback: string): string => {
     if (axios.isAxiosError<{ message?: string }>(error)) {
         return error.response?.data?.message ?? fallback;

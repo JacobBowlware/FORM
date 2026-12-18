@@ -14,6 +14,7 @@ interface AuthContextType {
     accessToken: string | null;
     user: User | null;
     setSession: (session: AuthResponse) => void;
+    clearSession: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -40,6 +41,12 @@ export const AuthProvider = ({children} : {children: React.ReactNode}) => {
         setStatus('authenticated');
     };
 
+    const clearSession = () => {
+        setToken(null);
+        setUser(null);
+        setStatus('unauthenticated');
+    };
+
     useEffect(() => {
         // Restore the session from the refresh cookie on app startup.
         const restoreSession = async () => {
@@ -62,7 +69,7 @@ export const AuthProvider = ({children} : {children: React.ReactNode}) => {
 
     // Return child component with our status, token and user fields
     return (
-        <AuthContext.Provider value={{ status, accessToken: token, user, setSession }}>
+        <AuthContext.Provider value={{ status, accessToken: token, user, setSession, clearSession }}>
             {children}
         </AuthContext.Provider>
     )
