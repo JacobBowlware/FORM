@@ -24,6 +24,7 @@ function App() {
   const [logoutError, setLogoutError] = useState('');
 
   const handleLogout = async () => {
+    console.log("Logging out...");
     setLogoutError('');
     try {
       await logoutUser();
@@ -79,12 +80,12 @@ function App() {
         <span>FORM<span className="brand-period">.</span></span>
         {logoutError && <span role="alert">{logoutError}</span>}
         {status === 'authenticated' && (
-          <button
-            className="button button-ghost"
+          <p
+            className="button button-sm"
             onClick={() => void handleLogout()}
           >
             Logout
-          </button>
+          </p>
         )}
       </footer>
     </div>

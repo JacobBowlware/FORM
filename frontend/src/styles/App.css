@@ -190,6 +190,12 @@ h3 {
   color: var(--text);
 }
 
+.button-sm {
+  font-size: 11px;
+  min-height: 34px;
+  padding: 0 12px;
+}
+
 .button:focus-visible,
 a:focus-visible,
 button:focus-visible,
