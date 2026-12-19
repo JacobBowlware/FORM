@@ -12,9 +12,9 @@ const ExerciseSet = ({ set, index, onChange, onRemove }: ExerciseSetProps) => (
   <div className="set-row">
     <span className="set-number">{String(index + 1).padStart(2, '0')}</span>
     <label className="set-input">
-      <span>Weight <small>kg</small></span>
+      <span>Weight <small>lbs</small></span>
       <input
-        aria-label={`Set ${index + 1} weight in kilograms`}
+        aria-label={`Set ${index + 1} weight in pounds`}
         min="0"
         onChange={(event) =>
           onChange(set.id, 'weight', event.target.value === '' ? null : Number(event.target.value))

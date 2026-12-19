@@ -37,7 +37,7 @@ const Exercise = ({
       </button>
     </div>
     <div className="set-header" aria-hidden="true">
-      <span>SET</span><span>WEIGHT</span><span>REPS</span><span />
+      <span>SET</span><span>WEIGHT (LBS)</span><span>REPS</span><span />
     </div>
     <div className="sets-list">
       {exercise.sets.map((set, index) => (

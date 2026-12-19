@@ -20,7 +20,7 @@ test('shows previous values as placeholders without entering them as current val
     />
   );
 
-  const weight = screen.getByLabelText(/set 1 weight/i);
+  const weight = screen.getByLabelText('Set 1 weight in pounds');
   const reps = screen.getByLabelText(/set 1 reps/i);
   expect(weight).toHaveAttribute('placeholder', '50');
   expect(reps).toHaveAttribute('placeholder', '5');

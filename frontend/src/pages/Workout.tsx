@@ -210,7 +210,7 @@ const Workout = () => {
               />
             </label>
             <label className="form-field">
-              <span>Body weight <small>kg</small></span>
+              <span>Body weight <small>lbs</small></span>
               <input
                 min="0"
                 onChange={(event) => setBodyWeight(event.target.value)}

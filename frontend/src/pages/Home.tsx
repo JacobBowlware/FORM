@@ -141,7 +141,7 @@ const Home = () => {
         </article>
         <article className="metric-card">
           <span className="metric-label">Volume moved</span>
-          <strong>{totalVolume.toLocaleString()}<small> kg</small></strong>
+          <strong>{totalVolume.toLocaleString()}<small> lbs</small></strong>
           <span className="metric-caption">weight × reps</span>
         </article>
         <article className="metric-card metric-highlight">
